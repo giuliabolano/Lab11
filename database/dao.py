@@ -7,7 +7,7 @@ class DAO:
         """
     #interroga il database per prelevare le stazioni o le tratte dalle tabelle "stazione" e "tratta"
     @staticmethod
-    def get_all_stazioni() -> dict[int, Stazione]:
+    def get_all_stazioni():
         cnx = DBConnect.get_connection()
         result = {}
         if cnx is None:
@@ -18,7 +18,7 @@ class DAO:
         query = """SELECT * FROM stazione"""
         cursor.execute(query)
 
-        for row in cursor:
+        for row in cursor: #ciclo che scorre tutte le righe restituite dalla query
             stazione = Stazione(
                 id=row["id"],
                 nome=row["nome"],
@@ -27,23 +27,24 @@ class DAO:
                 binari=row["binari"],
                 attiva=row["attiva"]
             )
-            result[stazione.id] = stazione
+            result[stazione.id] = stazione #restituisce la stazione appena creata nel dizionario result, usando la sua ID come chiave
 
         cursor.close()
         cnx.close()
-        return result
+        return result #restituisce dizionario completo
 
     @staticmethod
-    def get_tratte_fino_ad_anno(year: int) -> list[Tratta]:
+    def get_tratte_fino_ad_anno(year: int):
         cnx = DBConnect.get_connection()
-        result = []
+        result = [] #lista
         if cnx is None:
             print("Errore di connessione al database")
             return result
 
         cursor = cnx.cursor(dictionary=True)
-        query = """SELECT * FROM tratta WHERE anno <= %s"""
-        cursor.execute(query, (year,))
+        query = """SELECT * FROM tratta WHERE anno <= %s""" #%s è il segnaposto dove in seguito verrà sostituito con un parametro nella exevute(year)
+        cursor.execute(query, (year,)) #esegue la query passando la variabile year all'interno di una tupla come parametro del segnaposto
+        #serve la virgola per dire che è una tupla  che contiene solo un elemento
 
         for row in cursor:
             tratta = Tratta(
